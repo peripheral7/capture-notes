@@ -1,0 +1,20 @@
+# 비밀 값 · 앱 창 프로필
+.api-key
+.app-profile/
+# 개인 자료(캡처에서 뽑은 내용 · 결정 · 비용 기록)
+*.json
+*.jsonl
+*.csv
+*.tsv
+*.log
+out/
+지시함.md
+규칙.md
+캡처정리.html
+캡처 흐름.html
+review/data.js
+review/thumbs/
+review/preview.png
+# 예전 판
+*.before*
+__pycache__/
