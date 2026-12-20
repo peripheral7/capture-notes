@@ -151,7 +151,7 @@ body.dropping::after { content: ""; position: fixed; inset: 8px; z-index: 20; bo
 .send:active { transform: scale(.92); } .send[disabled] { display: none; }
 .core { position: relative; width: min(860px, 100%); margin: 0 auto; }
 .core .btn { white-space: nowrap; }
-.decide { display: grid; grid-template-columns: repeat(3, minmax(0, 150px)); justify-content: center; gap: 10px; margin-top: 12px; }
+.decide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(480px, 100%); margin: 12px auto 0; }
 .decide button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.3; text-align: center; padding: 19px 4px; border-radius: 16px; background: color-mix(in srgb, var(--c) 14%, var(--card)); font-weight: 700; font-size: 15px; box-shadow: 0 1px 2px rgba(0,0,0,.06); transition: transform .1s ease-out, background .18s ease, color .18s ease; }
 .decide .tray { display: none; }
 .decide button small { display: block; font-size: 12px; font-weight: 400; color: var(--sub); }
@@ -161,9 +161,10 @@ body.dropping::after { content: ""; position: fixed; inset: 8px; z-index: 20; bo
 .decide button[data-hint] { background: color-mix(in srgb, var(--c) 30%, var(--card)); }
 .decide kbd { display: none; }
 .decide button.hit { background: var(--c); color: #fff; } .decide button.hit small { color: rgba(255,255,255,.85); }
-.under { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 540px) minmax(max-content, 1fr); gap: 10px; align-items: end; margin: 8px 0 12px; color: var(--sub); font-size: 12.5px; }
-.under .where { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.under .nav { display: inline-flex; align-items: center; gap: 10px; height: 40px; } .under .save { justify-self: end; height: 40px; } #apply { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.under { width: min(480px, 100%); margin: 8px auto 12px; color: var(--sub); font-size: 12.5px; }
+.where { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pile .nav { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--sub); font-size: 12.5px; }
+.pile .nav .btn { padding: 2px 8px; background: none; font-size: 15px; color: var(--sub); } .pile .nav .btn:hover:not([disabled]) { background: var(--fill); color: var(--text); }
 .keys.more { font-size: 18px; line-height: 1; padding: 6px 10px; } .keys.more .pop { display: flex; flex-direction: column; gap: 4px; padding: 6px; top: 100%; } .keys.more .pop .btn { background: none; text-align: left; white-space: nowrap; } .keys.more .pop .btn:hover { background: var(--fill); } .keys.more:focus-within .pop { opacity: 1; visibility: visible; translate: 0 0; }
 .where { min-width: 72px; text-align: center; align-items: center; font-variant-numeric: tabular-nums; display: inline-flex; justify-content: center; gap: .3em; overflow: hidden; white-space: pre; }
 .odo { display: inline-flex; height: 1.5em; overflow: hidden; }
@@ -198,7 +199,7 @@ body.dropping::after { content: ""; position: fixed; inset: 8px; z-index: 20; bo
   <span class="grow"></span>
   <span class="keys" tabindex="0">단축키<span class="pop" role="tooltip"><b>← →</b><i>넘겨 보기 (끌기 · 휠도 돼요)</i><b>1</b><i>활용</i><b>2</b><i>보류</i><b>3</b><i>버림</i><b>Ctrl+Z</b><i>방금 것 되돌리기</i><b>Enter</b><i>채팅 보내기</i><b>Ctrl+V</b><i>복사한 사진 · 폴더 가져오기</i></span></span>
   <button class="btn" id="bringOpen" aria-expanded="false">가져오기</button>
-  <span class="keys more" tabindex="0" aria-label="더 보기">⋯<span class="pop"><button class="btn" id="keyOpen">API 키</button><button class="btn" id="guide">안내</button><button class="btn" id="export">내보내기</button></span></span>
+  <span class="keys more" tabindex="0" aria-label="더 보기">⋯<span class="pop"><button class="btn" id="apply">정리 반영</button><button class="btn" id="keyOpen">API 키</button><button class="btn" id="guide">안내</button><button class="btn" id="export">내보내기</button></span></span>
 </div></header>
 <div class="wrap">
   <div class="chips" id="cats" role="group" aria-label="더미 고르기"></div>
@@ -206,6 +207,7 @@ body.dropping::after { content: ""; position: fixed; inset: 8px; z-index: 20; bo
     <div class="pile" aria-live="polite">
       <div class="cheer" id="cheer"></div>
       <div class="decks" id="deck" title="눌러서 그 자리의 카드로"></div>
+      <span class="nav"><button class="btn" id="prev" aria-label="이전 장">‹</button><span id="where" class="where"></span><button class="btn" id="next" aria-label="다음 장">›</button></span>
       <div class="left">남은<b id="left">0</b>장</div>
       <div class="ring" aria-hidden="true"><i id="ring"></i></div>
       <div class="left" id="pct"></div>
@@ -220,9 +222,7 @@ body.dropping::after { content: ""; position: fixed; inset: 8px; z-index: 20; bo
           
       <div class="decide" id="decide" role="group" aria-label="언제 쓸지"></div>
       <div class="under">
-        <span class="nav"><button class="btn" id="prev" aria-label="이전 장">‹</button><span id="where" class="where"></span><button class="btn" id="next" aria-label="다음 장">›</button></span>
         <div class="dock"><div id="toast"></div><div class="talk" id="talk" aria-live="polite"></div><div class="composer"><textarea id="ask" rows="1" aria-label="AI 에게 보내기"></textarea><button class="send" id="send" aria-label="보내기" disabled>↑</button></div></div>
-        <span class="save"><button class="btn primary" id="apply" aria-label="저장" title="저장"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></button></span>
     </div>
 </div>
 <dialog id="flow" aria-label="캡처 처리 방식"><button class="btn" id="flow-x">닫기</button><iframe title="캡처 처리 방식"></iframe></dialog>
@@ -776,13 +776,13 @@ $("export").onclick = () => {
 };
 $("apply").onclick = async () => {
   if (LOCAL) { toast("파일로 연 화면에서는 반영할 수 없어요. 「내보내기」를 누른 뒤 open-review.bat 으로 열어 주세요."); return; }
-  $("apply").disabled = true; $("apply").textContent = "저장하는 중";
+  $("apply").disabled = true; $("apply").textContent = "반영하는 중";
   try {
     await fetch("/decisions", { method: "POST", body: JSON.stringify(decisions) });
     const r = await (await fetch("/apply", { method: "POST" })).json();
     toast(`반영했어요 · 지시함 ${r["지시"]} · 옵시디언 ${r["옵시디언"]} · 버림 ${r["버림"]}`);
   } catch (e) { toast("저장하지 못했어요. 서버가 켜져 있는지 봐 주세요."); }
-  $("apply").disabled = false; $("apply").textContent = "저장하기";
+  $("apply").disabled = false; $("apply").textContent = "정리 반영";
 };
 addEventListener("keydown", (e) => {
   if (/TEXTAREA|INPUT/.test(e.target.tagName)) return;

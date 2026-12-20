@@ -1120,7 +1120,7 @@ def single(rows: list[dict]) -> None:
     data = (REVIEW / "data.js").read_text(encoding="utf-8")
     tag = '<script src="data.js"></script>'
     assert tag in html
-    html = html.replace(tag, "<script>" + data + "window.THUMB=" + json.dumps(thumbs) + ";</script>")
+    html = html.replace(tag, "<script>" + data.replace("</", "<\\/") + "window.THUMB=" + json.dumps(thumbs) + ";</script>")
     (HERE / "캡처정리.html").write_text(html, encoding="utf-8")
 
 
@@ -1267,7 +1267,18 @@ def review(args) -> None:
         def log_message(self, *a):  # 조용히
             pass
 
+        def mine(self) -> bool:
+            """이 PC 의 이 앱 화면에서 온 요청만 받는다(다른 사이트의 요청 · 이름 바꿔치기 막기)."""
+            host = self.headers.get("Host", "")
+            origin = self.headers.get("Origin")
+            ok = host.rsplit(":", 1)[0] in ("127.0.0.1", "localhost") and origin in (None, "http://" + host)
+            if not ok:
+                self.send_error(403)
+            return ok
+
         def do_GET(self):
+            if not self.mine():
+                return
             path = urllib.parse.unquote(self.path.split("?")[0])
             if path == "/whoami":
                 self.reply({"app": "capture-notes"})
@@ -1299,6 +1310,8 @@ def review(args) -> None:
             self.wfile.write(body)
 
         def do_POST(self):
+            if not self.mine():
+                return
             body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
             if self.path == "/decisions":
                 json.loads(body)  # 모양 확인
