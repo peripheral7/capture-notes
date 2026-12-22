@@ -559,7 +559,7 @@ DIGEST = HERE / "digest.jsonl"
 
 
 def digest(args) -> None:
-    """싸게 훑기: 카드 없이 한 줄 요약 · 지침 후보만 jsonl 로. 사진은 안 옮김."""
+    """빠른 요약: 카드 없이 한 줄 요약 · 지침 후보만 jsonl 로. 사진은 안 옮김."""
     done = set()
     if DIGEST.exists():
         for line in DIGEST.read_text(encoding="utf-8").splitlines():
@@ -1443,7 +1443,7 @@ def main() -> None:
     r.add_argument("--limit", type=int, help="앞에서 N장만")
     r.add_argument("--sort-only", action="store_true", help="분류해 폴더로 가르기만(카드 안 씀)")
     r.set_defaults(func=run)
-    d = sub.add_parser("digest", help="싸게 훑기(카드 없이 요약 · 지침 후보만)")
+    d = sub.add_parser("digest", help="빠른 요약(카드 없이 요약 · 지침 후보만)")
     d.add_argument("--limit", type=int)
     d.set_defaults(func=digest)
     v = sub.add_parser("review", help="확인 화면 열기")
